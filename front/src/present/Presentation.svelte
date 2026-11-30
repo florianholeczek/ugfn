@@ -149,6 +149,8 @@
     const m = location.hash.match(/^#(\d+)\.(\d+)$/);
     if (m && !notesMode) go(+m[1], +m[2]);
     if (notesMode) channel?.postMessage('hello');
+    // hook for front/scripts/record/export-pdf.mjs: list slides and jump to a slide/step without reloading
+    window.__present = { slides: slides.map(s => ({ id: s.id, title: s.title, steps: s.steps })), go };
     fit();
     const iv = notesMode ? setInterval(() => elapsed = fmt(Date.now() - t0), 500) : null;
     return () => clearInterval(iv);
@@ -277,8 +279,8 @@
                 <li class="frag" class:in={step >= 2}>Learns from a <b>reward</b> function, no dataset</li>
               </ul>
               <div class="keyprop frag" class:in={step >= 3}>
-                <Katex displayMode>{'P(x) = \\frac{R(x)}{Z}'}</Katex>
-                <div class="lbl">sampling ∝ reward &nbsp;·&nbsp; <i>Z</i> = sum of all rewards</div>
+                <Katex displayMode>{String.raw`P(x) = \frac{R(x)}{\sum_{x' \in \mathcal{X}} R(x')}`}</Katex>
+                <div class="lbl">sampling ∝ reward</div>
               </div>
             </div>
 
@@ -398,6 +400,7 @@
       {/if}
 
       <div class="slide-num">{slide + 1}</div>
+      {#if !cover}<div class="site-link">gfn-playground.jku-vds-lab.at</div>{/if}
     </div>
   </div>
 {/if}
@@ -441,6 +444,8 @@
 
   /* slide number (template: bottom right, light grey) */
   .slide-num { position: absolute; right: 52px; bottom: 30px; font-size: 22px; color: #bfbfbf; font-weight: 400; }
+  /* playground link, top right on every content slide (title and end slide show it under the QR code) */
+  .site-link { position: absolute; right: 52px; top: 30px; font-size: 20px; color: #9a9a9f; font-weight: 400; }
 
   /* ===== title / end slide ===== */
   .logos-top { position: absolute; top: 70px; right: 130px; display: flex; align-items: center; gap: 56px; }

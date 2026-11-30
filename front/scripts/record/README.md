@@ -33,6 +33,20 @@ node playground.mjs    # optional: seconds the training takes in the video (defa
 The Playground run trains the model on the backend (about 3–4 minutes on CPU).
 Frames are kept in `%TEMP%\gfn-record\` until the next run.
 
+## Fallback PDF
+
+`export-pdf.mjs` writes `front/presentation-fallback.pdf` from the running `present.html`
+(rebuild with `npm run build` first; needs the same `BASE_URL` server):
+
+```powershell
+node export-pdf.mjs    # optional: output path
+```
+
+One 1920×1080 page per slide at its last build step (screenshots at 1.5×). Exceptions are set in `PLAN`
+at the top of the script: extra pages per build step (RL/GFlowNet, the three DAG highlights), a wait for
+the MCMC animation, and where videos are paused (default 15 %, 50 %, 90 % of their length).
+New slides are picked up automatically through the `window.__present` hook in `Presentation.svelte`.
+
 ## Notes
 
 - `tetris.mjs` and `playground.mjs` use Chrome's screencast, which delivers frames at CSS-pixel size
