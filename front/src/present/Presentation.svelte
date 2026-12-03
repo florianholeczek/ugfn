@@ -17,16 +17,17 @@
   const notesMode = new URLSearchParams(location.search).has('notes');
 
   // Sections of the talk (the article's "Reward functions" section is left out).
+  // c: viridis, dark → light over the talk; Core ideas … Applications use the colors of the learning-path stops.
   const sections = [
-    { n: 0, t: 'Intro' },
-    { n: 1, t: 'Core ideas' },
-    { n: 2, t: 'Tetris' },
-    { n: 3, t: 'Flow & objective' },
-    { n: 4, t: 'Continuous' },
-    { n: 5, t: 'Training' },
-    { n: 6, t: 'Playground' },
-    { n: 7, t: 'Applications' },
-    { n: 8, t: 'Notebook' },
+    { n: 0, t: 'Intro', c: '#440154' },
+    { n: 1, t: 'Core ideas', c: '#482475' },
+    { n: 2, t: 'Tetris', c: '#414487' },
+    { n: 3, t: 'Flow & objective', c: '#355f8d' },
+    { n: 4, t: 'Continuous', c: '#21918c' },
+    { n: 5, t: 'Training', c: '#22a884' },
+    { n: 6, t: 'Playground', c: '#44bf70' },
+    { n: 7, t: 'Applications', c: '#7ad151' },
+    { n: 8, t: 'Notebook', c: '#bddf26' },
   ];
 
   // steps = number of extra key presses on the slide before moving on
@@ -35,6 +36,8 @@
       notes: 'Title. Introduce yourself and co-authors.' },
     { id: 'what', section: 0, title: 'What is the Playground?', steps: 1,
       notes: 'Interactive article explaining GFlowNets; train them in the browser. Next: accompanying notebook goes through the implementations; buttons in the article link to the matching notebook cell (here: the example DAG of the flow section).' },
+    { id: 'path', section: 0, title: 'Structure of the article', steps: 0,
+      notes: 'Option A (learning path). Eight sections, from the core idea to applications. Reward functions is only in the article. The notebook links in at flow, continuous and training.' },
     { id: 'gfn', section: 1, title: 'What are GFlowNets?', steps: 3,
       notes: 'Generative probabilistic model. Builds objects sequentially (like Lego). Learns from a reward, no dataset. Key property: P(x) ∝ R(x).' },
     { id: 'why', section: 1, title: 'Why proportional sampling?', steps: 3,
@@ -169,6 +172,22 @@
 
   // colors of the five-segment bar (viridis, like the article's figures)
   const barColors = ['#443983', '#31688e', '#21918c', '#35b779', '#90d743'];
+
+  // ---------- "Structure of the article" (learning path) ----------
+  // images: front/scripts/record/article-assets.mjs (path/*.jpg); nb = number of notebook links in that section
+  const pathStops = [
+    { t: 'Core ideas', d: 'What GFlowNets are; compared to RL and MCMC', img: 'present/path/tldr.svg', fit: 'contain' },
+    { t: 'Fundamentals with Tetris', d: 'States, actions, rewards; play with a trained GFlowNet', img: 'present/path/tetris.jpg', fit: 'cover', pos: 'left' },
+    { t: 'Flow, policies, objective', d: 'Hover a DAG to see flow, policy and loss', img: 'present/path/flow.jpg', fit: 'contain', nb: 4 },
+    { t: 'Reward functions', d: 'Reward design in molecule generation', img: 'present/path/reward.jpg', fit: 'contain', skip: true },
+    { t: 'Continuous GFlowNets', d: 'From a grid to a continuous 2D plane', img: 'present/path/continuous.jpg', fit: 'contain', nb: 2 },
+    { t: 'Training', d: 'Replay runs: mode collapse, off-policy training', img: 'present/run3-final.png', fit: 'contain', nb: 3 },
+    { t: 'Playground', d: 'Set reward and hyperparameters, train, inspect the flow', img: 'present/pg-flow.png', fit: 'contain' },
+    { t: 'Domain applications', d: 'Where diverse sampling matters', list: ['Molecules', 'Sequences', 'Crystals', 'Recommendation', 'Red-teaming'] },
+  ];
+  const pathColors = ['#482475', '#414487', '#355f8d', '#2a788e', '#21918c', '#22a884', '#44bf70', '#7ad151'];  // viridis
+
+
 </script>
 
 <svelte:window on:keydown={onKey} on:resize={fit} on:mouseup={notesMode ? null : onMouseUp} />
@@ -201,7 +220,7 @@
         <!-- ===== title and end slide, after the template's title / end slide ===== -->
         <div class="logos-top">
           <img src="present/mila.svg" alt="Mila">
-          <img src="present/ivia.svg" alt="IVIA Lab, ETH Zürich">
+          <img class="eth" src="present/eth-ai-center.png" alt="ETH AI Center">
           <img class="vds" src="present/vds.svg" alt="JKU Visual Data Science Lab">
         </div>
 
@@ -213,7 +232,7 @@
           </div>
           <p class="authors">
             Florian Holeczek<sup>1</sup>, Alexander Hillisch<sup>1</sup>, Andreas Hinterreiter<sup>1</sup>,
-            Alex Hernández-García<sup>2</sup>, Marc Streit<sup>1</sup>, Christina Humer<sup>3,1</sup>
+            Alex Hernández-García<sup>2</sup>, Marc Streit<sup>1</sup>, Christina Humer<sup>3</sup>
           </p>
           <p class="affil"><sup>1</sup>Johannes Kepler University Linz &nbsp; <sup>2</sup>Université de Montréal, Mila &nbsp; <sup>3</sup>ETH Zürich</p>
           {#if cur.id === 'end'}
@@ -269,6 +288,27 @@
                   <img src="present/notebook.png" alt="Colab notebook: the same example DAG">
                 </div>
               </figure>
+            </div>
+
+          {:else if cur.id === 'path'}
+            <div class="lpath">
+              {#each pathStops as p, i}
+                <div class="stop" class:skip={p.skip}>
+                  <div class="thumb">
+                    {#if p.img}
+                      <img src={p.img} alt="" style="object-fit:{p.fit}; object-position:{p.pos || 'center'}">
+                    {:else}
+                      <div class="thumb-list">{#each p.list as l}<span>{l}</span>{/each}</div>
+                    {/if}
+                  </div>
+                  <span class="stop-bar" style="background:{p.skip ? '#e4e4e4' : pathColors[i]}"></span>
+                  <div class="stop-n">{i + 1}</div>
+                  <div class="stop-t">{p.t}</div>
+                  <div class="stop-d">{p.d}</div>
+                  {#if p.skip}<div class="stop-tag">only in the article</div>{/if}
+                  {#if p.nb}<div class="stop-nb"><img src="images/colab.svg" alt="">{p.nb} notebook links</div>{/if}
+                </div>
+              {/each}
             </div>
 
           {:else if cur.id === 'gfn'}
@@ -392,7 +432,7 @@
         <!-- section progress, styled like the template's segmented section bar -->
         <footer class="path">
           {#each sections as s}
-            <button class="seg" class:active={s.n === curSection} class:done={s.n < curSection} on:click={() => jumpSection(s.n)}>
+            <button class="seg" class:active={s.n === curSection} class:done={s.n < curSection} style="--c:{s.c}" on:click={() => jumpSection(s.n)}>
               <span class="line"></span><span class="t">{s.t}</span>
             </button>
           {/each}
@@ -451,6 +491,7 @@
   .logos-top { position: absolute; top: 70px; right: 130px; display: flex; align-items: center; gap: 56px; }
   .logos-top img { height: 64px; }
   .logos-top img.vds { height: 150px; }
+  .logos-top img.eth { height: 92px; }
 
   .cover { position: absolute; left: var(--mx); top: 470px; width: 1320px; }
   .cover.end { top: 240px; width: 1620px; }
@@ -494,6 +535,21 @@
   .ring { position: absolute; left: 81.6%; top: 30.6%; width: 18.4%; height: 12.4%; border: 5px solid var(--teal); border-radius: 12px; box-sizing: border-box; }
   .link { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 20px; margin-top: 60px; }
   .link-label { font-size: 20px; color: var(--teal); text-align: center; line-height: 1.25; font-weight: 400; }
+
+  /* structure of the article: learning path */
+  .lpath { display: grid; grid-template-columns: repeat(8, 1fr); gap: 18px; align-items: start; }
+  .stop { display: flex; flex-direction: column; min-width: 0; }
+  .thumb { height: 180px; background: #fff; outline: 2px solid #e4e4e4; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .thumb img { width: 100%; height: 100%; display: block; }
+  .thumb-list { display: flex; flex-direction: column; gap: 2px; font-size: 18px; color: var(--muted); text-align: center; }
+  .stop-bar { display: block; height: 10px; margin: 18px 0 14px; }
+  .stop-n { font-size: 22px; font-weight: 600; color: var(--muted); }
+  .stop-t { font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--title); min-height: 2.4em; }
+  .stop-d { font-size: 19px; line-height: 1.3; color: var(--muted); margin-top: 6px; }
+  .stop-tag { margin-top: 10px; font-size: 17px; color: var(--muted); font-style: italic; }
+  .stop-nb { margin-top: 10px; display: flex; align-items: center; gap: 6px; font-size: 17px; color: var(--teal); font-weight: 400; }
+  .stop-nb img { height: 20px; }
+  .stop.skip .thumb, .stop.skip .stop-t, .stop.skip .stop-d { opacity: .4; }
 
   /* gfn */
   .keyprop { flex: 0 0 600px !important; background: var(--light); padding: 30px 40px; text-align: center; font-size: 46px; }
@@ -554,8 +610,8 @@
   .path .seg { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
   .path .line { display: block; width: 100%; height: 8px; background: var(--light); }
   .path .t { font-size: 18px; color: #bfbfbf; font-weight: 400; }
-  .path .seg.done .line { background: var(--purple); opacity: .35; }
-  .path .seg.active .line { background: var(--teal); }
+  .path .seg.done .line { background: var(--c); opacity: .35; }
+  .path .seg.active .line { background: var(--c); }
   .path .seg.active .t { color: var(--title); font-weight: 600; }
 
   /* notes window */
